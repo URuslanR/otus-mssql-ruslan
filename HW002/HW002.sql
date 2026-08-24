@@ -63,11 +63,18 @@ SELECT s.SupplierID, s.SupplierName
 
 -- не знаю как вывести треть года.
 
-SELECT o.OrderID, CONVERT(varchar, o.OrderDate, 104) as [Дата],  FORMAT(o.OrderDate, 'MMMM', 'ru-ru') as [Месяц Ru], DATEPART(QUARTER, o.OrderDate) as [Квартал], c.CustomerName
+SELECT o.OrderID, CONVERT(varchar, o.OrderDate, 104) as [ДатаЗаказа],  FORMAT(o.OrderDate, 'MMMM', 'ru-ru') as [Месяц], DATEPART(QUARTER, o.OrderDate) as [НомерКвартала], 
+	[ТретьГода] = CASE 
+		WHEN MONTH(o.OrderDate) in (1, 2, 3, 4) THEN 1
+		WHEN MONTH(o.OrderDate) in (5, 6, 7, 8) THEN 2
+		ELSE 3
+		END,
+		c.CustomerName
 FROM [WideWorldImporters].[Sales].[Orders] o
 	join [WideWorldImporters].[Sales].[OrderLines] ol ON ol.OrderID = o.OrderID
 	join Sales.Customers c on c.CustomerID = o.CustomerID
 WHERE ol.UnitPrice > 100 or (ol.Quantity > 20 and ol.PickingCompletedWhen is not null)
+ORDER BY НомерКвартала, ДатаЗаказа, ТретьГода
 
 
 /*
@@ -89,7 +96,7 @@ FROM Purchasing.Suppliers ps
 	join Purchasing.PurchaseOrders pp on pp.SupplierID = ps.SupplierID
 	join Application.DeliveryMethods ad on ad.DeliveryMethodID = ps.DeliveryMethodID
 	join Application.People ap on ap.PersonID = pp.ContactPersonID
-WHERE YEAR(pp.ExpectedDeliveryDate) = 2013
+WHERE YEAR(pp.ExpectedDeliveryDate) = 2013 and MONTH(pp.ExpectedDeliveryDate) = 1
 		and (ad.DeliveryMethodName = 'Air Freight' or ad.DeliveryMethodName = 'Refrigerated Air Freight')
 		and pp.IsOrderFinalized = 1
 
