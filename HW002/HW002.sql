@@ -75,6 +75,8 @@ FROM [WideWorldImporters].[Sales].[Orders] o
 	join Sales.Customers c on c.CustomerID = o.CustomerID
 WHERE ol.UnitPrice > 100 or (ol.Quantity > 20 and ol.PickingCompletedWhen is not null)
 ORDER BY НомерКвартала, ДатаЗаказа, ТретьГода
+OFFSET 1000 rows				-- пропустить 0 строк
+FETCH NEXT 100 rows ONLY
 
 
 /*
