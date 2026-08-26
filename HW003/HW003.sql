@@ -61,7 +61,6 @@ FROM Sales.Invoices i
 	join Sales.InvoiceLines il on il.InvoiceID = i.InvoiceID
 GROUP BY YEAR(ConfirmedDeliveryTime), MONTH(ConfirmedDeliveryTime)
 HAVING SUM(il.ExtendedPrice) > 4600000
-ORDER BY 1, 2
 
 
 /*
@@ -81,7 +80,14 @@ ORDER BY 1, 2
 Продажи смотреть в таблице Sales.Invoices и связанных таблицах.
 */
 
-напишите здесь свое решение
+SELECT YEAR(ConfirmedDeliveryTime) AS Год, MONTH(ConfirmedDeliveryTime) as Месяц, si.StockItemName, SUM(il.ExtendedPrice) as СуммаПродаж, min(ConfirmedDeliveryTime) as ДатаПервойПродажи, sum(il.Quantity) as КоличествоПроданого
+FROM Sales.Invoices i
+	join Sales.InvoiceLines il on il.InvoiceID = i.InvoiceID
+	join Warehouse.StockItems si on si.StockItemID = il.StockItemID
+--WHERE ConfirmedDeliveryTime IS NOT NULL
+GROUP BY YEAR(ConfirmedDeliveryTime), MONTH(ConfirmedDeliveryTime), si.StockItemName
+HAVING SUM(il.Quantity) > 50
+ORDER BY 1, 2, 3
 
 -- ---------------------------------------------------------------------------
 -- Опционально
